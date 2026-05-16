@@ -1,0 +1,13 @@
+target/
+.idea/
+*.iml
+.vscode/
+logs/
+uploads/
+*.log
+*.class
+.DS_Store
+
+# не пушим вспомогательные файлы
+setup-git.sh
+INSTRUKTSIA-MEREY.txt
