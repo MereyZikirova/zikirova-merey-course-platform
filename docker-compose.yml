@@ -1,0 +1,44 @@
+services:
+  zikirova-merey-db:
+    image: postgres:16-alpine
+    container_name: zikirova-merey-postgres
+    environment:
+      POSTGRES_DB: coursedb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    # Внутренний docker network. Не пробрасываем наружу чтобы не конфликтовать
+    # с локальным Postgres. Если хочешь подключиться через psql/DBeaver —
+    # раскомментируй и используй порт 5433 на хосте:
+    # ports:
+    #   - "5433:5432"
+    volumes:
+      - zm_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d coursedb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  zikirova-merey-app:
+    build: .
+    container_name: zikirova-merey-app
+    depends_on:
+      zikirova-merey-db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://zikirova-merey-db:5432/coursedb
+      DB_USER: postgres
+      DB_PASS: postgres
+      JWT_SECRET: ZikirovaMereySuperSecretKeyForJwtTokenSigning1234567890
+      UPLOAD_DIR: /app/uploads
+    ports:
+      - "8080:8080"
+    volumes:
+      - zm_uploads:/app/uploads
+      - zm_logs:/app/logs
+    restart: unless-stopped
+
+volumes:
+  zm_pgdata:
+  zm_uploads:
+  zm_logs:
